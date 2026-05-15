@@ -1,0 +1,524 @@
+<template>
+    <main>
+        <h1>PlayerProfile</h1>
+        
+        <div class="profile-container">
+            <div class="profile-card">
+                <div class="profile-avatar">
+                    <img :src="personalInfo.avatarUrl || 'image/player.gif'" alt="Player Avatar">
+                    
+                    <div class="avatar-controls">
+                        <button class="avatar-button" @click="showAvatarModal = true">
+                            Change Avatar
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- 头像选择模态框 -->
+                <div class="avatar-modal" v-if="showAvatarModal">
+                    <div class="modal-content">
+                        <h3>Select Avatar</h3>
+                        
+                        <div class="preset-avatars">
+                            <h4>Preset Avatars</h4>
+                            <div class="avatar-grid">
+                                <div v-for="avatar in presetAvatars" 
+                                     :key="avatar.url" 
+                                     class="avatar-option"
+                                     :class="{ 'selected': personalInfo.avatarUrl === avatar.url }"
+                                     @click="selectPresetAvatar(avatar.url)">
+                                    <img :src="avatar.url" :alt="avatar.name">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="modal-buttons">
+                            <button class="cancel-button" @click="showAvatarModal = false">Cancel</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="profile-info">
+                    <h2>{{ userEmail }}</h2>
+                    <p class="profile-id">User ID: {{ userId }}</p>
+                    
+                    <div class="profile-edit-form">
+                        <div class="form-group">
+                            <label>Name:</label>
+                            <input type="text" v-model="personalInfo.name" @change="updatePersonalInfo">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Age:</label>
+                            <input type="number" v-model="personalInfo.age" min="1" max="100" @change="updatePersonalInfo">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Gender:</label>
+                            <select v-model="personalInfo.gender" @change="updatePersonalInfo">
+                                <option value="">Please select</option>
+                                <option value="male">Male</option>
+                                <option value="female">Female</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="profile-stats">
+                    <div class="stat-card">
+                        <div class="stat-value">{{ stats.gamesPlayed }}</div>
+                        <div class="stat-label">Games Played</div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-value">{{ stats.gamesWon }}</div>
+                        <div class="stat-label">Games Won</div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-value">{{ stats.gamesLost }}</div>
+                        <div class="stat-label">Games Lost</div>
+                    </div>
+                </div>
+                
+                <div class="profile-additional-stats">
+                    <div class="stat-item">
+                        <span class="stat-item-label">Win Rate:</span>
+                        <span class="stat-item-value">{{ stats.winRate }}%</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-item-label">Best Score:</span>
+                        <span class="stat-item-value">{{ stats.bestScore }}</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-item-label">Last Played:</span>
+                        <span class="stat-item-value">{{ formattedLastPlayed }}</span>
+                    </div>
+                </div>
+                
+                <div class="profile-footer">
+                    <button class="back-button" @click="goBack">Back</button>
+                </div>
+            </div>
+        </div>
+    </main>
+</template>
+
+<style>
+    .profile-container {
+        display: flex;
+        justify-content: center;
+        padding: 20px;
+    }
+    
+    .profile-card {
+        background-color: white;
+        border-radius: 10px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        width: 100%;
+        max-width: 600px;
+        padding: 30px;
+    }
+    
+    .profile-avatar {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        margin-bottom: 20px;
+        position: relative;
+    }
+    
+    .profile-avatar img {
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 4px solid #4285f4;
+        cursor: pointer;
+        transition: transform 0.2s;
+    }
+    
+    .profile-avatar img:hover {
+        transform: scale(1.05);
+    }
+    
+    .avatar-controls {
+        margin-top: 10px;
+    }
+    
+    .avatar-button {
+        padding: 8px 16px;
+        background-color: #4285f4;
+        color: white;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 14px;
+        transition: background-color 0.3s;
+    }
+    
+    .avatar-button:hover {
+        background-color: #3367d6;
+    }
+    
+    .avatar-modal {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.5);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 1000;
+    }
+    
+    .modal-content {
+        background-color: white;
+        padding: 30px;
+        border-radius: 10px;
+        max-width: 500px;
+        width: 90%;
+        max-height: 80vh;
+        overflow-y: auto;
+    }
+    
+    .modal-content h3 {
+        margin-top: 0;
+        margin-bottom: 20px;
+        color: #333;
+        text-align: center;
+    }
+    
+    .preset-avatars h4,
+    .custom-avatar h4 {
+        margin: 15px 0;
+        color: #555;
+    }
+    
+    .avatar-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 15px;
+        margin-bottom: 20px;
+    }
+    
+    .avatar-option {
+        cursor: pointer;
+        padding: 5px;
+        border-radius: 8px;
+        border: 2px solid transparent;
+        transition: all 0.3s;
+    }
+    
+    .avatar-option.selected {
+        border-color: #4285f4;
+        background-color: #e8f0fe;
+    }
+    
+    .avatar-option img {
+        width: 100%;
+        height: auto;
+        border-radius: 50%;
+    }
+    
+    .custom-avatar {
+        text-align: center;
+        padding: 20px 0;
+        border-top: 1px solid #eee;
+    }
+    
+    .upload-button {
+        padding: 10px 20px;
+        background-color: #4285f4;
+        color: white;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 14px;
+        margin: 10px 0;
+    }
+    
+    .upload-hint {
+        font-size: 12px;
+        color: #666;
+        margin: 5px 0;
+    }
+    
+    .modal-buttons {
+        display: flex;
+        justify-content: center;
+        margin-top: 20px;
+    }
+    
+    .cancel-button {
+        padding: 8px 20px;
+        background-color: #f1f3f4;
+        color: #333;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 14px;
+        margin: 0 10px;
+    }
+    
+    .cancel-button:hover {
+        background-color: #e8eaed;
+    }
+    
+    .profile-info {
+        text-align: center;
+        margin-bottom: 30px;
+    }
+    
+    .profile-info h2 {
+        margin: 0;
+        color: #333;
+        font-size: 24px;
+    }
+    
+    .profile-id {
+        color: #666;
+        font-size: 14px;
+        margin: 5px 0 0 0;
+    }
+    
+    .profile-stats {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 30px;
+    }
+    
+    .stat-card {
+        flex: 1;
+        text-align: center;
+        padding: 15px 10px;
+        background-color: #f5f5f5;
+        border-radius: 8px;
+        margin: 0 5px;
+    }
+    
+    .stat-value {
+        font-size: 28px;
+        font-weight: bold;
+        color: #4285f4;
+    }
+    
+    .stat-label {
+        font-size: 14px;
+        color: #666;
+        margin-top: 5px;
+    }
+    
+    .profile-additional-stats {
+        margin-bottom: 30px;
+        background-color: #f5f5f5;
+        border-radius: 8px;
+        padding: 15px;
+    }
+    
+    .stat-item {
+        display: flex;
+        justify-content: space-between;
+        padding: 10px 0;
+        border-bottom: 1px solid #ddd;
+    }
+    
+    .stat-item:last-child {
+        border-bottom: none;
+    }
+    
+    .stat-item-label {
+        font-weight: bold;
+        color: #555;
+    }
+    
+    .stat-item-value {
+        color: #4285f4;
+    }
+    
+    .profile-footer {
+        display: flex;
+        justify-content: center;
+    }
+    
+    .back-button {
+        padding: 10px 24px;
+        background-color: #4285f4;
+        color: white;
+        border: none;
+        border-radius: 4px;
+        font-size: 16px;
+        cursor: pointer;
+        transition: background-color 0.3s;
+    }
+    
+    .back-button:hover {
+        background-color: #3367d6;
+    }
+    
+    .profile-edit-form {
+        margin-top: 20px;
+        padding: 15px;
+        background-color: #f8f9fa;
+        border-radius: 8px;
+    }
+    
+    .form-group {
+        margin-bottom: 15px;
+        text-align: left;
+    }
+    
+    .form-group label {
+        display: block;
+        margin-bottom: 5px;
+        color: #555;
+        font-weight: bold;
+    }
+    
+    .form-group input,
+    .form-group select {
+        width: 100%;
+        padding: 8px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        font-size: 14px;
+    }
+    
+    .form-group input:focus,
+    .form-group select:focus {
+        border-color: #4285f4;
+        outline: none;
+    }
+</style>
+
+<script>
+    app.component({
+        data: () => ({
+            userId: '',
+            userEmail: '',
+            personalInfo: {
+                name: '',
+                age: '',
+                gender: '',
+                avatarUrl: ''
+            },
+            stats: {
+                gamesPlayed: 0,
+                gamesWon: 0,
+                gamesLost: 0,
+                bestScore: 0,
+                winRate: 0,
+                lastPlayed: null
+            },
+            loading: true,
+            showAvatarModal: false,
+            presetAvatars: [
+                { url: 'image/avatars/avatar1.gif', name: 'Avatar 1' },
+                { url: 'image/avatars/avatar2.gif', name: 'Avatar 2' },
+                { url: 'image/avatars/avatar3.gif', name: 'Avatar 3' },
+                { url: 'image/avatars/avatar4.gif', name: 'Avatar 4' },
+                { url: 'image/avatars/avatar5.gif', name: 'Avatar 5' },
+                { url: 'image/avatars/avatar6.gif', name: 'Avatar 6' },
+                { url: 'image/avatars/avatar7.gif', name: 'Avatar 7' },
+                { url: 'image/avatars/avatar8.gif', name: 'Avatar 8' }
+            ]
+        }),
+
+        computed: {
+            formattedLastPlayed() {
+                if (!this.stats.lastPlayed) return 'Never';
+                
+                const date = this.stats.lastPlayed.toDate();
+                return date.toLocaleDateString() + ' ' + date.toLocaleTimeString();
+            }
+        },
+
+        created() {
+            this.$root.title = 'Serenity Haven ';
+            this.loadUserProfile();
+        },
+        
+        methods: {
+            loadUserProfile() {
+                const user = firebase.auth().currentUser;
+                
+                if (user) {
+                    this.userId = user.uid;
+                    this.userEmail = user.email;
+                    
+                    // Reference to the user's game stats in Firestore
+                    const userStatsRef = DB.collection('userStats').doc(user.uid);
+                    
+                    userStatsRef.get().then(doc => {
+                        if (doc.exists) {
+                            // User stats exist, use them
+                            this.stats = doc.data();
+                            // Load personal info if exists
+                            if (doc.data().personalInfo) {
+                                this.personalInfo = doc.data().personalInfo;
+                            }
+                        } else {
+                            // Create new stats document for this user
+                            const initialStats = {
+                                gamesPlayed: 0,
+                                gamesWon: 0,
+                                gamesLost: 0,
+                                bestScore: 0,
+                                winRate: 0,
+                                lastPlayed: null,
+                                personalInfo: {
+                                    name: '',
+                                    age: '',
+                                    gender: '',
+                                    avatarUrl: ''
+                                }
+                            };
+                            
+                            userStatsRef.set(initialStats)
+                                .then(() => {
+                                    this.stats = initialStats;
+                                    this.personalInfo = initialStats.personalInfo;
+                                })
+                                .catch(error => {
+                                    console.error("Error creating user stats:", error);
+                                });
+                        }
+                        
+                        this.loading = false;
+                    }).catch(error => {
+                        console.error("Error getting user stats:", error);
+                        this.loading = false;
+                    });
+                } else {
+                    // Not logged in, redirect to login
+                    this.$router.push('/login');
+                }
+            },
+            
+            updatePersonalInfo() {
+                const user = firebase.auth().currentUser;
+                if (!user) return;
+                
+                const userStatsRef = DB.collection('userStats').doc(user.uid);
+                userStatsRef.update({
+                    personalInfo: this.personalInfo
+                }).catch(error => {
+                    console.error("Error updating personal info:", error);
+                });
+            },
+            
+            goBack() {
+                this.$router.go(-1);
+            },
+
+            selectPresetAvatar(url) {
+                this.personalInfo.avatarUrl = url;
+                this.updatePersonalInfo();
+                this.showAvatarModal = false;
+            }
+        }
+    });
+</script> 

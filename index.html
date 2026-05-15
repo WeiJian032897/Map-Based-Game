@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="shortcut icon" href="image/paradise.png">
+    <link rel="stylesheet" href="css/app.css">
+    <title>Serenity Haven</title>
+</head>
+<body>
+    <div id="app" v-cloak>
+        <header>
+            <h1><a href="/">{{ title }}</a></h1>
+        </header>
+
+        <nav v-if="isAuthenticated">
+            <a href="#/index">Introduction</a>
+            <a href="#/demo13">Mini Game</a>
+            <a href="#/profile">Profile</a>
+            <a href="#/ranking">Ranking</a>
+            <a href="#" @click.prevent="logout">Logout</a>
+        </nav>
+
+        <router-view v-slot="{ Component }">
+            <transition name="slide" mode="out-in">
+                <component :is="Component">
+            </transition>
+        </router-view>
+    </div>
+
+    <!-- Add geometry & drawing library -->
+    <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyCBdwinhBxfD7cqHUCw9ja3vCwrUoSFsro&libraries=geometry,drawing"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/11.1.0/firebase-app-compat.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/11.1.0/firebase-firestore-compat.min.js"></script> 
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/11.1.0/firebase-auth-compat.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/vue/3.5.13/vue.global.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/vue-router/4.5.0/vue-router.global.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.slim.min.js"></script>
+    <script src="js/app.js"></script>
+    <script>
+        // Setup (Google Maps) ================================================
+        
+        const gm = google.maps;
+        const center = new gm.LatLng(3.215600, 101.728100); // [OR] { lat: 3.215600, lng: 101.728100 }
+        let map = null;
+        
+        // Setup (Firebase) ===================================================
+
+        // Intialize firebase app
+        firebase.initializeApp({
+            projectId: 'ewt-asm3-2025',
+            apiKey: 'AIzaSyASkvDedXWnMTTyOxk-umYKUqMn9ohUboA'
+        });
+
+        // Setup firebase firestore
+        const DB = firebase.firestore();
+        const MARKERS = DB.collection('markers');
+        const SHAPES = DB.collection('shapes');
+        const USER_STATS = DB.collection('userStats');
+        let unsubscribe = null;
+
+        // Vue ================================================================
+
+        const router = VueRouter.createRouter({
+            history: VueRouter.createWebHashHistory(),
+            routes: [
+                { 
+                    path: '/login', 
+                    component: load('login'),
+                    meta: { requiresAuth: false }
+                },
+                { 
+                    path: '/index', 
+                    component: load('index'),
+                    meta: { requiresAuth: true }
+                },
+                { 
+                    path: '/demo13', 
+                    component: load('demo13'),
+                    meta: { requiresAuth: true }
+                },
+                { 
+                    path: '/profile', 
+                    component: load('profile'),
+                    meta: { requiresAuth: true }
+                },
+                { 
+                    path: '/ranking', 
+                    component: load('ranking'),
+                    meta: { requiresAuth: true }
+                },
+                { 
+                    path: '/:all(.*)', 
+                    redirect: '/index' 
+                },
+            ],
+        });
+
+        // Route Guard
+        router.beforeEach((to, from, next) => {
+            const requiresAuth = to.matched.some(record => record.meta.requiresAuth);
+            const currentUser = firebase.auth().currentUser;
+            
+            if (requiresAuth && !currentUser) {
+                next('/login');
+            } else if (to.path === '/login' && currentUser) {
+                next('/index');
+            } else {
+                next();
+            }
+        });
+
+        const app = Vue.createApp({
+            data: () => ({
+                title: 'Untitled',
+                isAuthenticated: false
+            }),
+
+            watch: {
+                title() {
+                    document.title = this.title;
+                },
+            },
+            
+            created() {
+                // Listen for authentication state changes
+                firebase.auth().onAuthStateChanged(user => {
+                    this.isAuthenticated = !!user;
+                    
+                    if (!user && router.currentRoute.value.meta.requiresAuth) {
+                        router.push('/login');
+                    }
+                });
+            },
+            
+            methods: {
+                logout() {
+                    firebase.auth().signOut()
+                        .then(() => {
+                            router.push('/login');
+                        })
+                        .catch(err => {
+                            alert('Logout failed: ' + err.message);
+                        });
+                }
+            }
+        });
+
+        app.use(router);
+
+        app.directive('focus', {
+            mounted(el) {
+                el.focus();
+            },
+        });
+
+        const root = app.mount('#app');
+    </script>
+</body>
+</html>

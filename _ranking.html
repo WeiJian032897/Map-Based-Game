@@ -1,0 +1,250 @@
+<template>
+    <main>
+        <h1>Global Rankings</h1>
+        
+        <div class="ranking-container">
+            <div class="ranking-tabs">
+                <button 
+                    :class="['tab-button', { active: activeTab === 'score' }]" 
+                    @click="activeTab = 'score'">
+                    Best Scores
+                </button>
+                <button 
+                    :class="['tab-button', { active: activeTab === 'winrate' }]" 
+                    @click="activeTab = 'winrate'">
+                    Highest Win Rates
+                </button>
+            </div>
+
+            <div class="ranking-list" v-if="activeTab === 'score'">
+                <div class="ranking-header">
+                    <span class="rank">Rank</span>
+                    <span class="player">Player</span>
+                    <span class="score">Best Score</span>
+                </div>
+                <div class="ranking-item" v-for="(player, index) in bestScores" :key="player.id"
+                    :class="{ 'current-user': player.id === currentUserId }">
+                    <span class="rank">#{{ index + 1 }}</span>
+                    <span class="player">{{ player.personalInfo?.name || 'Unknown User' }}</span>
+                    <span class="score">{{ player.bestScore }}</span>
+                </div>
+                <div class="your-rank" v-if="userScoreRank > 10">
+                    Your Rank: #{{ userScoreRank }}
+                </div>
+            </div>
+
+            <div class="ranking-list" v-if="activeTab === 'winrate'">
+                <div class="ranking-header">
+                    <span class="rank">Rank</span>
+                    <span class="player">Player</span>
+                    <span class="score">Win Rate</span>
+                </div>
+                <div class="ranking-item" v-for="(player, index) in bestWinRates" :key="player.id"
+                    :class="{ 'current-user': player.id === currentUserId }">
+                    <span class="rank">#{{ index + 1 }}</span>
+                    <span class="player">{{ player.personalInfo?.name || 'Unknown User' }}</span>
+                    <span class="score">{{ player.winRate }}%</span>
+                </div>
+                <div class="your-rank" v-if="userWinRateRank > 10">
+                    Your Rank: #{{ userWinRateRank }}
+                </div>
+            </div>
+
+            <div class="ranking-footer">
+                <button class="back-button" @click="goBack">Back</button>
+            </div>
+        </div>
+    </main>
+</template>
+
+<style>
+    .ranking-container {
+        max-width: 800px;
+        margin: 0 auto;
+        padding: 20px;
+    }
+
+    .ranking-tabs {
+        display: flex;
+        justify-content: center;
+        margin-bottom: 20px;
+    }
+
+    .tab-button {
+        padding: 10px 20px;
+        margin: 0 10px;
+        border: none;
+        border-radius: 5px;
+        background-color: #f0f0f0;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .tab-button.active {
+        background-color: #4285f4;
+        color: white;
+    }
+
+    .ranking-list {
+        background-color: white;
+        border-radius: 10px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+    }
+
+    .ranking-header {
+        display: grid;
+        grid-template-columns: 80px 1fr 120px;
+        padding: 15px;
+        background-color: #f5f5f5;
+        font-weight: bold;
+    }
+
+    .ranking-item {
+        display: grid;
+        grid-template-columns: 80px 1fr 120px;
+        padding: 15px;
+        border-bottom: 1px solid #eee;
+        transition: background-color 0.3s ease;
+    }
+
+    .ranking-item:hover {
+        background-color: #f8f8f8;
+    }
+
+    .ranking-item.current-user {
+        background-color: #e8f0fe;
+    }
+
+    .rank {
+        font-weight: bold;
+        color: #666;
+    }
+
+    .your-rank {
+        text-align: center;
+        padding: 15px;
+        background-color: #f5f5f5;
+        font-weight: bold;
+        color: #4285f4;
+    }
+
+    .ranking-footer {
+        margin-top: 20px;
+        text-align: center;
+    }
+
+    .back-button {
+        padding: 10px 24px;
+        background-color: #4285f4;
+        color: white;
+        border: none;
+        border-radius: 4px;
+        font-size: 16px;
+        cursor: pointer;
+        transition: background-color 0.3s;
+    }
+
+    .back-button:hover {
+        background-color: #3367d6;
+    }
+</style>
+
+<script>
+    app.component({
+        data: () => ({
+            activeTab: 'score',
+            bestScores: [],
+            bestWinRates: [],
+            currentUserId: '',
+            userScoreRank: 0,
+            userWinRateRank: 0
+        }),
+
+        created() {
+            this.$root.title = 'Serenity Haven ';
+            this.currentUserId = firebase.auth().currentUser?.uid;
+            this.loadRankings();
+        },
+
+        methods: {
+            async loadRankings() {
+                // Load best scores
+                const scoreSnapshot = await DB.collection('userStats')
+                    .get();
+
+                // Filter out scores of 0 and sort the rest
+                const validScores = scoreSnapshot.docs
+                    .map(doc => ({
+                        id: doc.id,
+                        email: doc.data().email,
+                        personalInfo: doc.data().personalInfo || {},
+                        bestScore: doc.data().bestScore || 0
+                    }))
+                    .filter(player => player.bestScore > 0)
+                    .sort((a, b) => a.bestScore - b.bestScore)
+                    .slice(0, 10);
+
+                this.bestScores = validScores;
+
+                // Load best win rates
+                const winRateSnapshot = await DB.collection('userStats')
+                    .orderBy('winRate', 'desc')
+                    .where('winRate', '>', 0)
+                    .limit(10)
+                    .get();
+
+                this.bestWinRates = winRateSnapshot.docs.map(doc => ({
+                    id: doc.id,
+                    email: doc.data().email,
+                    personalInfo: doc.data().personalInfo || {},
+                    winRate: doc.data().winRate
+                }));
+
+                // Calculate user's ranks
+                if (this.currentUserId) {
+                    const userDoc = await DB.collection('userStats')
+                        .doc(this.currentUserId)
+                        .get();
+                    
+                    if (userDoc.exists) {
+                        const userData = userDoc.data();
+                        
+                        // Calculate score rank
+                        if (userData.bestScore > 0) {
+                            const betterScores = await DB.collection('userStats')
+                                .where('bestScore', '>', 0)
+                                .where('bestScore', '<', userData.bestScore)
+                                .get();
+                            this.userScoreRank = betterScores.size + 1;
+                        } else {
+                            // If user has 0 score, calculate their rank from the bottom
+                            const totalPlayers = await DB.collection('userStats')
+                                .where('bestScore', '>', 0)
+                                .get();
+                            this.userScoreRank = totalPlayers.size + 1;
+                        }
+
+                        // Calculate win rate rank
+                        if (userData.winRate > 0) {
+                            const betterWinRates = await DB.collection('userStats')
+                                .where('winRate', '>', userData.winRate)
+                                .get();
+                            this.userWinRateRank = betterWinRates.size + 1;
+                        } else {
+                            // If user has 0 win rate, calculate their rank from the bottom
+                            const playersWithWins = await DB.collection('userStats')
+                                .where('winRate', '>', 0)
+                                .get();
+                            this.userWinRateRank = playersWithWins.size + 1;
+                        }
+                    }
+                }
+            },
+
+            goBack() {
+                this.$router.go(-1);
+            }
+        }
+    });
+</script> 

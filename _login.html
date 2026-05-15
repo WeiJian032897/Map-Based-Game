@@ -1,0 +1,234 @@
+<template>
+    <main id="login-content">
+        <div class="auth-container">
+            <div class="auth-form-container">
+                <div class="auth-logo">
+                    <img src="image/login.png" alt="Logo">
+                </div>
+                <h2>{{ isRegister ? 'Register Account' : 'Login' }}</h2>
+                
+                <form @submit.prevent="handleSubmit" class="auth-form">
+                    <div class="form-group">
+                        <label for="email">Email</label>
+                        <input 
+                            type="email" 
+                            id="email" 
+                            v-model="email" 
+                            required 
+                            ref="email"
+                            v-focus
+                            @input="clearFieldError('email')"
+                            placeholder="Enter your email address">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="password">Password</label>
+                        <input 
+                            type="password" 
+                            id="password" 
+                            v-model="password" 
+                            required
+                            ref="password"
+                            @input="clearFieldError('password')"
+                            placeholder="Enter your password">
+                    </div>
+                    
+                    <div v-if="isRegister" class="form-group">
+                        <label for="confirmPassword">Confirm Password</label>
+                        <input 
+                            type="password" 
+                            id="confirmPassword" 
+                            v-model="confirmPassword" 
+                            required
+                            placeholder="Enter password again">
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">
+                            {{ isRegister ? 'Register' : 'Login' }}
+                        </button>
+                    </div>
+                    
+                    <div class="form-footer">
+                        <p v-if="isRegister">
+                            Already have an account? 
+                            <a href="#" @click.prevent="toggleMode">Login</a>
+                        </p>
+                        <p v-else>
+                            Don't have an account? 
+                            <a href="#" @click.prevent="toggleMode">Register</a>
+                        </p>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </main>
+</template>
+
+<style>
+    .auth-container {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: calc(100vh - 100px);
+        background-color: #f5f5f5;
+    }
+    
+    .auth-form-container {
+        background: white;
+        border-radius: 8px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        padding: 2rem;
+        width: 100%;
+        max-width: 400px;
+        margin: 20px 0;
+    }
+    
+    .auth-logo {
+        text-align: center;
+        margin-bottom: 20px;
+    }
+    
+    .auth-logo img {
+        width: 60px;
+        height: 60px;
+    }
+    
+    h2 {
+        text-align: center;
+        color: #333;
+        margin-bottom: 1.5rem;
+    }
+    
+    .auth-form {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+    }
+    
+    .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+    
+    .form-group label {
+        font-weight: bold;
+        color: #555;
+    }
+    
+    .form-group input {
+        padding: 10px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        transition: border-color 0.3s;
+    }
+    
+    .form-group input:focus {
+        border-color: #4285f4;
+        outline: none;
+        box-shadow: 0 0 0 2px rgba(66, 133, 244, 0.2);
+    }
+    
+    .form-actions {
+        margin-top: 1rem;
+    }
+    
+    .btn {
+        padding: 10px 15px;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-weight: bold;
+        transition: background-color 0.3s;
+        width: 100%;
+    }
+    
+    .btn-primary {
+        background-color: #4285f4;
+        color: white;
+    }
+    
+    .btn-primary:hover {
+        background-color: #3367d6;
+    }
+    
+    .form-footer {
+        margin-top: 1rem;
+        text-align: center;
+        font-size: 0.9rem;
+    }
+    
+    .form-footer a {
+        color: #4285f4;
+        text-decoration: none;
+    }
+    
+    .form-footer a:hover {
+        text-decoration: underline;
+    }
+</style>
+
+<script>
+    app.component({
+        data: () => ({
+            email: '',
+            password: '',
+            confirmPassword: '',
+            isRegister: false
+        }),
+
+        created() {
+            this.$root.title = 'Serenity Haven';
+        },
+        
+        methods: {
+            clearErrors() {
+                if (this.$refs.email) this.$refs.email.setCustomValidity('');
+                if (this.$refs.password) this.$refs.password.setCustomValidity('');
+            },
+            
+            clearFieldError(field) {
+                if (this.$refs[field]) {
+                    this.$refs[field].setCustomValidity('');
+                }
+            },
+            
+            toggleMode() {
+                this.isRegister = !this.isRegister;
+                this.clearErrors();
+            },
+            
+            handleSubmit() {
+                // 清除之前的错误信息
+                this.clearErrors();
+                
+                if (this.isRegister) {
+                    // Register
+                    if (this.password !== this.confirmPassword) {
+                        alert('Passwords do not match');
+                        return;
+                    }
+                    
+                    firebase.auth().createUserWithEmailAndPassword(this.email, this.password)
+                        .then(() => {
+                            alert('Registration successful!');
+                            this.$router.push('/index');
+                        })
+                        .catch(err => {
+                            handleError(err, this.$refs.email, this.$refs.password);
+                        });
+                } else {
+                    // Login
+                    firebase.auth().signInWithEmailAndPassword(this.email, this.password)
+                        .then(() => {
+                            this.$router.push('/index');
+                        })
+                        .catch(err => {
+                            handleError(err, this.$refs.email, this.$refs.password);
+                        });
+                }
+            }
+        }
+    });
+</script> 

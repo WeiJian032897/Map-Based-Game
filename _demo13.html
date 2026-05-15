@@ -1,0 +1,1270 @@
+﻿<style>
+    :root {
+        display: grid;
+    }
+
+    #map {
+        border: 1px solid #333;
+        transition: filter 2s ease;
+    }
+    
+    #map.night-mode {
+        filter: brightness(0.6) saturate(0.8) hue-rotate(50deg);
+    }
+    
+    #day-night-indicator {
+        position: absolute;
+        top: 10px;
+        left: 50%;
+        transform: translateX(-50%);
+        background-color: rgba(255, 255, 255, 0.8);
+        border-radius: 50%;
+        width: 40px;
+        height: 40px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-size: 24px;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        z-index: 999;
+        cursor: pointer;
+        transition: all 1s ease;
+    }
+    
+    #day-night-indicator.night {
+        background-color: rgba(0, 0, 50, 0.8);
+    }
+
+    #panel {
+        background-color: #fff;
+        border: 1px solid #999;
+        border-radius: 5px;
+        margin: 10px;
+        padding: 5px;
+        font-size: 16px;
+    }
+
+    #panel img {
+        width: 24px;
+    }
+
+    #panel * {
+        vertical-align: middle;
+    }
+
+    #step {
+        padding-top: 10px;
+        font-weight: bold;
+        font-size: larger;
+    }
+
+    #info {
+        font-size: 16px;
+        font-family: 'Roboto', sans-serif;
+        font-weight: normal; 
+    }
+
+    #gameOver {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        background-color: rgba(255, 0, 0, 0.8);
+        color: white;
+        padding: 20px;
+        border-radius: 10px;
+        text-align: center;
+        font-size: 24px;
+        font-weight: bold;
+        z-index: 1000;
+        display: none;
+    }
+    
+    #speed {
+        color: blue;
+        font-weight: bold;
+    }
+
+    #gameStart {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        background-color: rgba(0, 0, 0, 0.8);
+        color: white;
+        padding: 30px;
+        border-radius: 10px;
+        text-align: center;
+        font-size: 24px;
+        font-weight: bold;
+        z-index: 1000;
+    }
+
+    #startButton {
+        margin-top: 20px;
+        padding: 10px 30px;
+        background-color: #4CAF50;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        font-size: 20px;
+        cursor: pointer;
+        transition: background-color 0.3s;
+    }
+
+    #startButton:hover {
+        background-color: #45a049;
+    }
+
+    #musicControl {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        z-index: 1000;
+        display: flex;
+        flex-direction: column;
+        background-color: rgba(255, 255, 255, 0.8);
+        padding: 10px;
+        border-radius: 5px;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+    }
+
+    .musicButton {
+        padding: 8px 15px;
+        margin: 3px 0;
+        background-color: #4285f4;
+        color: white;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 14px;
+        transition: background-color 0.3s;
+    }
+
+    .musicButton:hover {
+        background-color: #3367d6;
+    }
+
+    .musicButton.active {
+        background-color: #0f9d58;
+    }
+
+    .musicButton.mute {
+        background-color: #db4437;
+    }
+    
+    .volume-control {
+        margin-top: 10px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+    
+    .volume-label {
+        font-size: 12px;
+        margin-bottom: 5px;
+        color: #333;
+    }
+    
+    .volume-slider {
+        width: 100%;
+        height: 5px;
+        -webkit-appearance: none;
+        background: #ddd;
+        outline: none;
+        border-radius: 5px;
+        margin: 0;
+    }
+    
+    .volume-slider::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 15px;
+        height: 15px;
+        background: #4285f4;
+        border-radius: 50%;
+        cursor: pointer;
+    }
+    
+    .volume-slider::-moz-range-thumb {
+        width: 15px;
+        height: 15px;
+        background: #4285f4;
+        border-radius: 50%;
+        cursor: pointer;
+        border: none;
+    }
+    
+    .volume-value {
+        font-size: 11px;
+        margin-top: 5px;
+        color: #555;
+    }
+
+    .portal-info {
+        color: #9c27b0;
+        font-weight: bold;
+    }
+
+    .obstacle-info {
+        color: #d32f2f;
+        font-weight: bold;
+    }
+
+    #timer {
+        color: #e91e63;
+        font-weight: bold;
+    }
+    
+    #monsters-count {
+        color: #ff5722;
+        font-weight: bold;
+    }
+    
+    .monster-details {
+        font-size: 12px;
+        margin-left: 5px;
+    }
+    
+    .elite-count {
+        color: #d32f2f;
+        font-weight: bold;
+    }
+</style>
+
+<template>
+    <main>
+        <div id="map"></div>
+        <div id="day-night-indicator" :class="{ 'night': isNightMode }" @click="toggleDayNightManually">
+            {{ isNightMode ? '🌙' : '☀️' }}
+        </div>
+        <div id="gameOver">Game Over!<br>You are caught by the monster!</div>
+        <div id="gameStart" v-if="!gameStarted">
+            Do you want to start the game?
+            <div>
+                <button id="startButton" @click="startGame">YES</button>
+            </div>
+        </div>
+
+        <div id="musicControl">
+            <button class="musicButton" :class="{ active: currentMusic === 'bg1' }" @click="changeMusic('bg1')">Music 1</button>
+            <button class="musicButton" :class="{ active: currentMusic === 'bg2' }" @click="changeMusic('bg2')">Music 2</button>
+            <button class="musicButton" :class="{ active: currentMusic === 'bg3' }" @click="changeMusic('bg3')">Music 3</button>
+            <button class="musicButton" :class="{ mute: isMuted }" @click="toggleMute">{{ isMuted ? 'Unmute' : 'Mute' }}</button>
+            
+            <div class="volume-control">
+                <div class="volume-label">Volume</div>
+                <input 
+                    type="range" 
+                    min="0" 
+                    max="100" 
+                    v-model="volume" 
+                    class="volume-slider" 
+                    @input="updateVolume"
+                >
+                <div class="volume-value">{{ volume }}%</div>
+            </div>
+        </div>
+
+        <template>
+            <div id="panel">
+                <table>
+                    <tr v-for="m of markers">
+                        <td><img :src="m.icon"></td>
+                        <td>{{ m.found ? "Found" : m.distance.toFixed() + " meters" }}</td>
+                    </tr>
+                    <tr>
+                        <td colspan="2" id="step">STEP = {{ step }}</td>
+                    </tr>
+                    <tr>
+                        <td colspan="2">Speed: <span id="speed">{{ playerSpeed }} m/step</span></td>
+                    </tr>
+                    <tr>
+                        <td colspan="2">Time: <span id="timer">{{ formatTime(gameTime) }}</span></td>
+                    </tr>
+                    <tr>
+                        <td colspan="2">
+                            Monsters: <span id="monsters-count">{{ monsters.length }}</span>
+                            <span class="monster-details">
+                                (Normal: {{ getNormalMonstersCount() }}, 
+                                Elite: <span class="elite-count">{{ getEliteMonstersCount() }}</span>)
+                            </span>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+        </template>
+    </main>
+</template>
+
+<script>
+    const DISTANCE = 1000; // Default half-diagonal distance (meter) of the boundary
+    const MOVEMENT = 5;    // Default movement distance (meter)
+    const MONSTER_SPEED = 3; // Monster movement speed (meter)
+    const ELITE_MONSTER_SPEED = 6; // Elite monster movement speed (meter)
+    const COLLISION_DISTANCE = 10; // Distance to detect collision with monster
+    const BOOST_SPEED = 4; // Speed boost per booster
+    const BOOSTER_COUNT = 6; // Number of boosters to place on the map
+    const SLOW_SPEED = 3; // Speed reduction per debooster
+    const DEBOOSTER_COUNT = 5; // Number of deboosters to place on the map
+    const MIN_SPEED = 1; // Minimum player speed
+    const PORTAL_COUNT = 2; // Number of portal pairs
+    const OBSTACLE_COUNT = 3; // Number of obstacles
+    const MAX_MONSTERS = 20; // Maximum number of monsters
+    const MONSTER_SPAWN_INTERVAL = 30000; // Spawn a new monster every 30 seconds
+    const DAY_NIGHT_CYCLE_DURATION = 20000; // Day/night cycle duration in milliseconds (20 seconds)
+    const NIGHT_MODE_SPEED_MULTIPLIER = 1.5; // Monsters move faster at night
+
+    // Sound effects
+    const audio1 = new Audio('audio/1.mp3'); // Reach boundary
+    const audio2 = new Audio('audio/2.mp3'); // Found a heart
+    const audio3 = new Audio('audio/3.mp3'); // Win
+    const audio4 = new Audio('audio/4.mp3'); // Game over
+    const audio5 = new Audio('audio/5.mp3'); // for booster collection
+    const audio6 = new Audio('audio/6.mp3'); // for debooster collection
+    const audio7 = new Audio('audio/7.mp3'); // for portal teleport
+    const audio8 = new Audio('audio/8.mp3'); // for obstacle collision
+    
+    // Background music
+    const bgMusic1 = new Audio('audio/bg1.mp3');
+    const bgMusic2 = new Audio('audio/bg2.mp3');
+    const bgMusic3 = new Audio('audio/bg3.mp3');
+    
+    // Configure background music to loop
+    bgMusic1.loop = true;
+    bgMusic2.loop = true;
+    bgMusic3.loop = true;
+
+    app.component({
+        data: () => ({
+            player: null,
+            bounds: null,
+            markers: [],
+            boosters: [],
+            deboosters: [],
+            monsters: [],
+            win: false,
+            gameOver: false,
+            monsterTimeouts: [],
+            step: 0,
+            playerSpeed: MOVEMENT,
+            gameStarted: false,
+            currentMusic: null,
+            isMuted: false,
+            volume: 40, // Default volume at 40%
+            portals: [],
+            obstacles: [],
+            portalCooldown: false,
+            gameTime: 0, // Game time in seconds
+            gameTimer: null, // Timer interval
+            monsterSpawnTimer: null, // Timer for spawning monsters
+            isNightMode: false, // Day/night cycle state
+            dayNightTimer: null // Day/night cycle timer
+        }),
+
+        methods: {
+            formatTime(seconds) {
+                const minutes = Math.floor(seconds / 60);
+                const remainingSeconds = seconds % 60;
+                return `${minutes}:${remainingSeconds.toString().padStart(2, '0')}`;
+            },
+            
+            getNormalMonstersCount() {
+                return this.monsters.filter(m => !m.isElite).length;
+            },
+            
+            getEliteMonstersCount() {
+                return this.monsters.filter(m => m.isElite).length;
+            },
+            
+            startGameTimer() {
+                // Start the game timer
+                this.gameTimer = setInterval(() => {
+                    this.gameTime++;
+                }, 1000);
+                
+                // Start monster spawn timer
+                this.monsterSpawnTimer = setInterval(() => {
+                    this.spawnNewMonster();
+                }, MONSTER_SPAWN_INTERVAL);
+            },
+            
+            stopGameTimer() {
+                // Clear both timers
+                clearInterval(this.gameTimer);
+                clearInterval(this.monsterSpawnTimer);
+                this.gameTimer = null;
+                this.monsterSpawnTimer = null;
+            },
+            
+            spawnNewMonster() {
+                // Only spawn if we haven't reached the maximum
+                if (this.monsters.length < MAX_MONSTERS && this.gameStarted && !this.gameOver && !this.win) {
+                    // 30% chance to spawn an elite monster
+                    const isElite = Math.random() < 0.35;
+                    
+                    // Create either a normal monster or elite monster
+                    const newMonster = isElite ? this.createEliteMonster() : this.createMonster();
+                    this.monsters.push(newMonster);
+                    this.startMonsterAI(newMonster);
+                }
+            },
+            
+            updateVolume() {
+                // Convert from 0-100 scale to 0-1 scale for audio API
+                const volumeLevel = this.volume / 100;
+                
+                // Update volume for all music
+                bgMusic1.volume = volumeLevel;
+                bgMusic2.volume = volumeLevel;
+                bgMusic3.volume = volumeLevel;
+                
+                // Also update sound effects volume
+                audio1.volume = volumeLevel;
+                audio2.volume = volumeLevel;
+                audio3.volume = volumeLevel;
+                audio4.volume = volumeLevel;
+                audio5.volume = volumeLevel;
+                audio6.volume = volumeLevel;
+                audio7.volume = volumeLevel;
+                audio8.volume = volumeLevel;
+            },
+            
+            changeMusic(musicId) {
+                // Stop all music first
+                bgMusic1.pause();
+                bgMusic1.currentTime = 0;
+                bgMusic2.pause();
+                bgMusic2.currentTime = 0;
+                bgMusic3.pause();
+                bgMusic3.currentTime = 0;
+                
+                // Update current music selection
+                this.currentMusic = musicId;
+                
+                // Play selected music if not muted
+                if (!this.isMuted) {
+                    let activeMusic;
+                    if (musicId === 'bg1') {
+                        activeMusic = bgMusic1;
+                    } else if (musicId === 'bg2') {
+                        activeMusic = bgMusic2;
+                    } else if (musicId === 'bg3') {
+                        activeMusic = bgMusic3;
+                    }
+                    
+                    if (activeMusic) {
+                        // Set volume before playing
+                        activeMusic.volume = this.volume / 100;
+                        activeMusic.play();
+                    }
+                }
+            },
+            
+            toggleMute() {
+                this.isMuted = !this.isMuted;
+                
+                if (this.isMuted) {
+                    // Mute all music
+                    bgMusic1.pause();
+                    bgMusic2.pause();
+                    bgMusic3.pause();
+                } else if (this.currentMusic) {
+                    // Resume current music
+                    if (this.currentMusic === 'bg1') {
+                        bgMusic1.play();
+                    } else if (this.currentMusic === 'bg2') {
+                        bgMusic2.play();
+                    } else if (this.currentMusic === 'bg3') {
+                        bgMusic3.play();
+                    }
+                }
+            },
+            
+            startDayNightCycle() {
+                this.dayNightTimer = setInterval(() => {
+                    this.toggleDayNight();
+                }, DAY_NIGHT_CYCLE_DURATION);
+            },
+            
+            stopDayNightCycle() {
+                clearInterval(this.dayNightTimer);
+                this.dayNightTimer = null;
+            },
+            
+            toggleDayNight() {
+                this.isNightMode = !this.isNightMode;
+                this.applyDayNightEffects();
+            },
+            
+            toggleDayNightManually() {
+                // Allow player to manually toggle day/night
+                if (this.gameStarted && !this.gameOver && !this.win) {
+                    this.toggleDayNight();
+                    
+                    // Reset automatic cycle timer
+                    this.stopDayNightCycle();
+                    this.startDayNightCycle();
+                }
+            },
+            
+            applyDayNightEffects() {
+                // Apply visual effects
+                if (this.isNightMode) {
+                    $('#map').addClass('night-mode');
+                } else {
+                    $('#map').removeClass('night-mode');
+                }
+            },
+            
+            startGame() {
+                this.gameStarted = true;
+                
+                // Set initial volume for all audio
+                this.updateVolume();
+                
+                // Start playing bg3 music by default
+                this.changeMusic('bg2');
+                
+                // Start monster AI after game starts
+                this.startMonsterAI(this.monsters[0]);
+                
+                // Start the game timer
+                this.startGameTimer();
+                
+                // Start day/night cycle
+                this.startDayNightCycle();
+                
+                // Update games played count in user stats
+                this.updateUserStats('gameStarted');
+            },
+            
+            startMonsterAI(monster) {
+                const monsterAI = () => {
+                    if (!this.gameOver && !this.win) {
+                        this.moveMonster(monster);
+                        const timeoutId = setTimeout(() => monsterAI(), 500); // Move monster every 500ms
+                        this.monsterTimeouts.push(timeoutId);
+                    }
+                };
+                
+                // Start monster AI with a delay
+                const initialTimeoutId = setTimeout(monsterAI, 2000);
+                this.monsterTimeouts.push(initialTimeoutId);
+            },
+            
+            move(heading) {
+                // If game not started or game over, don't allow movement
+                if (!this.gameStarted || this.gameOver) return;
+                
+                if (heading != undefined) {
+                    this.step++;
+
+                    let p = this.player.position;
+                    p = gm.geometry.spherical.computeOffset(p, this.playerSpeed, heading);
+
+                    if (this.bounds.contains(p)) {
+                        this.player.setPosition(p);
+                        map.setCenter(p);
+                        
+                        // Check for portals and obstacles after movement
+                        this.checkPortals();
+                        this.checkObstacles();
+                    }
+                    else {
+                        audio1.play();
+                    }
+                    
+                    // Move all monsters toward player after player moves
+                    for (const monster of this.monsters) {
+                        this.moveMonster(monster);
+                    }
+                }
+
+                // TODO(4A): Update marker's distance and visibility
+                for (const m of this.markers.filter(m => !m.found)) {
+                    const a = this.player.position;
+                    const b = m.position;
+                    m.distance = gm.geometry.spherical.computeDistanceBetween(a, b);
+
+                    // TODO(4B): Set visibility
+                    if (m.distance < 10) {
+                        audio2.play();
+                        m.found = true;
+                        m.setVisible(false);
+                    }
+                }
+                
+                // Check for boosters collection
+                for (const booster of this.boosters.filter(b => !b.collected)) {
+                    const playerPos = this.player.position;
+                    const boosterPos = booster.position;
+                    const distance = gm.geometry.spherical.computeDistanceBetween(playerPos, boosterPos);
+                    
+                    if (distance < 10) {
+                        audio5.play();
+                        booster.collected = true;
+                        booster.setVisible(false);
+                        this.playerSpeed += BOOST_SPEED;
+                    }
+                }
+                
+                // Check for deboosters collection
+                for (const debooster of this.deboosters.filter(d => !d.collected)) {
+                    const playerPos = this.player.position;
+                    const deboosterPos = debooster.position;
+                    const distance = gm.geometry.spherical.computeDistanceBetween(playerPos, deboosterPos);
+                    
+                    if (distance < 10) {
+                        audio6.play();
+                        debooster.collected = true;
+                        debooster.setVisible(false);
+                        
+                        // Reduce player speed but ensure it doesn't go below minimum
+                        this.playerSpeed = Math.max(MIN_SPEED, this.playerSpeed - SLOW_SPEED);
+                        
+                        // Add an elite monster instead of a normal monster
+                        if (this.monsters.length < MAX_MONSTERS) {
+                            const eliteMonster = this.createEliteMonster();
+                            this.monsters.push(eliteMonster);
+                            this.startMonsterAI(eliteMonster);
+                        }
+                    }
+                }
+
+                // TODO(9): If all markers (hearts) found, alert and reload
+                //          You found all hearts ❤️ in XXX steps!!!
+                if (this.markers.every(m => m.found)) {
+                    this.win = true;
+                    audio3.play();
+                    
+                    // Stop game timer
+                    this.stopGameTimer();
+
+                    // Update user stats with game win
+                    this.updateUserStats('gameWon', this.step);
+
+                    setTimeout(() => {
+                        alert(`You found all hearts ❤️, in ${this.step} steps!!! Time: ${this.formatTime(this.gameTime)}`);
+                        this.$router.push('/').then(_ => this.$router.go(-1));
+                    }, 1000);
+                }
+                
+                // Check for collision with any monster
+                this.checkMonsterCollisions();
+            },
+            
+            moveMonster(monster) {
+                if (!this.gameStarted || this.gameOver || this.win) return;
+                
+                // Calculate direction toward player
+                const monsterPos = monster.getPosition();
+                const playerPos = this.player.getPosition();
+                
+                // Calculate heading toward player
+                const heading = gm.geometry.spherical.computeHeading(monsterPos, playerPos);
+                
+                // Apply day/night speed modifier
+                let monsterSpeed = monster.speed || MONSTER_SPEED;
+                if (this.isNightMode) {
+                    monsterSpeed *= NIGHT_MODE_SPEED_MULTIPLIER; // Monsters move faster at night
+                }
+                
+                // Move monster toward player with its specific speed
+                const newPos = gm.geometry.spherical.computeOffset(monsterPos, monsterSpeed, heading);
+                
+                // Make sure monster stays within bounds
+                if (this.bounds.contains(newPos)) {
+                    monster.setPosition(newPos);
+                }
+                
+                // Check for collision after moving
+                this.checkMonsterCollisions();
+            },
+            
+            checkMonsterCollisions() {
+                if (!this.gameStarted || this.gameOver || this.win) return;
+                
+                const playerPos = this.player.getPosition();
+                
+                // Check collision with any monster
+                for (const monster of this.monsters) {
+                    const monsterPos = monster.getPosition();
+                
+                // Calculate distance between monster and player
+                const distance = gm.geometry.spherical.computeDistanceBetween(monsterPos, playerPos);
+                
+                // If monster is close enough to player, game over
+                if (distance < COLLISION_DISTANCE) {
+                    this.handleGameOver();
+                        break;
+                    }
+                }
+            },
+            
+            createMonster() {
+                const sw = this.bounds.getSouthWest();
+                const sp = this.bounds.toSpan();
+                
+                // Position monster at a random location away from player
+                let monsterPos;
+                do {
+                    monsterPos = new gm.LatLng(
+                        sw.lat() + sp.lat() * Math.random(),
+                        sw.lng() + sp.lng() * Math.random()
+                    );
+                    // Make sure monster spawns at least 100 meters away from player
+                } while (gm.geometry.spherical.computeDistanceBetween(this.player.position, monsterPos) < 100);
+                
+                // Create monster marker
+                const monster = new gm.Marker({
+                    position: monsterPos,
+                    map,
+                    icon: 'image/m/monster.png', 
+                    title: 'Monster',
+                    isElite: false,
+                    speed: MONSTER_SPEED
+                });
+                
+                // Add click listener for monster
+                monster.addListener('click', () => {
+                    const info = new gm.InfoWindow({
+                        content: `
+                            <div id="info">
+                                This is a <b>Normal Monster</b>.<br>
+                                Speed: <b>${MONSTER_SPEED}</b> m/step
+                            </div>
+                        `
+                    });
+                    info.open(map, monster);
+                    setTimeout(() => info.close(), 3000);
+                });
+                
+                return monster;
+            },
+            
+            createEliteMonster() {
+                const sw = this.bounds.getSouthWest();
+                const sp = this.bounds.toSpan();
+                
+                // Position monster at a random location away from player
+                let monsterPos;
+                do {
+                    monsterPos = new gm.LatLng(
+                        sw.lat() + sp.lat() * Math.random(),
+                        sw.lng() + sp.lng() * Math.random()
+                    );
+                    // Make sure monster spawns at least 100 meters away from player
+                } while (gm.geometry.spherical.computeDistanceBetween(this.player.position, monsterPos) < 100);
+                
+                // Create elite monster marker (表示精英怪兽)
+                const monster = new gm.Marker({
+                    position: monsterPos,
+                    map,
+                    icon: 'image/m/elite1.png', 
+                    title: 'Zombie',
+                    isElite: true,
+                    speed: ELITE_MONSTER_SPEED
+                });
+                
+                // Add click listener for elite monster
+                monster.addListener('click', () => {
+                    const info = new gm.InfoWindow({
+                        content: `
+                            <div id="info">
+                                This is an <b>Elite Zombie 🧟</b>!<br>
+                                Speed: <b>${ELITE_MONSTER_SPEED}</b> m/step
+                            </div>
+                        `
+                    });
+                    info.open(map, monster);
+                    setTimeout(() => info.close(), 3000);
+                });
+                
+                return monster;
+            },
+            
+            handleGameOver() {
+                this.gameOver = true;
+                audio4.play();
+                
+                // Stop background music
+                this.isMuted = true;
+                bgMusic1.pause();
+                bgMusic2.pause();
+                bgMusic3.pause();
+                
+                // Stop game timer and day/night cycle
+                this.stopGameTimer();
+                this.stopDayNightCycle();
+                
+                // Show game over message
+                $('#gameOver').css('display', 'block');
+                
+                // Stop all monster movements
+                for (const timeoutId of this.monsterTimeouts) {
+                    clearTimeout(timeoutId);
+                }
+                this.monsterTimeouts = [];
+                
+                // Update user stats with game loss
+                this.updateUserStats('gameLost');
+                
+                // Redirect after delay
+                setTimeout(() => {
+                    alert('Game Over! You are caught by the monster!');
+                    this.$router.push('/').then(_ => this.$router.go(-1));
+                }, 2000);
+            },
+            
+            // Add a new method to update user stats
+            updateUserStats(event, score = 0) {
+                const user = firebase.auth().currentUser;
+                if (!user) return; // Exit if no user is logged in
+                
+                const userStatsRef = USER_STATS.doc(user.uid);
+                
+                // Get current stats first
+                userStatsRef.get().then(doc => {
+                    let stats;
+                    if (doc.exists) {
+                        stats = doc.data();
+                    } else {
+                        // Initialize stats if they don't exist
+                        stats = {
+                            gamesPlayed: 0,
+                            gamesWon: 0,
+                            gamesLost: 0,
+                            bestScore: 0,
+                            winRate: 0,
+                            email: firebase.auth().currentUser.email,
+                            lastPlayed: firebase.firestore.FieldValue.serverTimestamp()
+                        };
+                    }
+                    
+                    // Update the appropriate stats based on the event
+                    switch (event) {
+                        case 'gameStarted':
+                            stats.gamesPlayed = (stats.gamesPlayed || 0) + 1;
+                            break;
+                        case 'gameWon':
+                            stats.gamesWon = (stats.gamesWon || 0) + 1;
+                            // Update best score (lower is better)
+                            if (score > 0 && (stats.bestScore === 0 || score < stats.bestScore)) {
+                                stats.bestScore = score;
+                            }
+                            break;
+                        case 'gameLost':
+                            stats.gamesLost = (stats.gamesLost || 0) + 1;
+                            break;
+                    }
+                    
+                    // Calculate and update win rate
+                    stats.winRate = stats.gamesPlayed > 0 ? 
+                        Math.round((stats.gamesWon / stats.gamesPlayed) * 100) : 0;
+                    
+                    // Always update last played timestamp
+                    stats.lastPlayed = firebase.firestore.FieldValue.serverTimestamp();
+                    
+                    // Save updated stats
+                    return userStatsRef.set(stats);
+                }).catch(error => {
+                    console.error("Error updating user stats:", error);
+                });
+            },
+
+            addPortalPair(map, bounds) {
+                const sw = bounds.getSouthWest();
+                const sp = bounds.toSpan();
+                
+                // Create first portal
+                const pos1 = new gm.LatLng(
+                    sw.lat() + sp.lat() * Math.random(),
+                    sw.lng() + sp.lng() * Math.random()
+                );
+                
+                // Create second portal at least 100m away
+                let pos2;
+                do {
+                    pos2 = new gm.LatLng(
+                        sw.lat() + sp.lat() * Math.random(),
+                        sw.lng() + sp.lng() * Math.random()
+                    );
+                } while (gm.geometry.spherical.computeDistanceBetween(pos1, pos2) < 100);
+
+                // Create portal markers
+                const portal1 = new gm.Marker({
+                    position: pos1,
+                    map,
+                    icon: 'image/portal_blue.png',
+                    title: 'Portal'
+                });
+
+                const portal2 = new gm.Marker({
+                    position: pos2,
+                    map,
+                    icon: 'image/portal_orange.png',
+                    title: 'Portal'
+                });
+
+                // Link portals
+                portal1.linkedPortal = portal2;
+                portal2.linkedPortal = portal1;
+
+                // Store portals in the array first
+                this.portals.push(portal1, portal2);
+            },
+
+            addObstacle(map, bounds) {
+                const sw = bounds.getSouthWest();
+                const sp = bounds.toSpan();
+                
+                const pos = new gm.LatLng(
+                    sw.lat() + sp.lat() * Math.random(),
+                    sw.lng() + sp.lng() * Math.random()
+                );
+
+                const obstacle = new gm.Marker({
+                    position: pos,
+                    map,
+                    icon: 'image/obstacle.png',
+                    title: 'Obstacle'
+                });
+
+                // Add to obstacles array
+                this.obstacles.push(obstacle);
+            },
+
+            checkPortals() {
+                if (this.portalCooldown) return;
+
+                for (const portal of this.portals) {
+                    const distance = gm.geometry.spherical.computeDistanceBetween(
+                        this.player.position,
+                        portal.position
+                    );
+
+                    if (distance < 10) {
+                        // Teleport to linked portal
+                        audio7.play();
+                        this.player.setPosition(portal.linkedPortal.position);
+                        map.setCenter(portal.linkedPortal.position);
+                        
+                        // Set cooldown to prevent immediate return teleport
+                        this.portalCooldown = true;
+                        setTimeout(() => {
+                            this.portalCooldown = false;
+                        }, 1000);
+                        break;
+                    }
+                }
+            },
+
+            checkObstacles() {
+                for (const obstacle of this.obstacles) {
+                    const distance = gm.geometry.spherical.computeDistanceBetween(
+                        this.player.position,
+                        obstacle.position
+                    );
+
+                    if (distance < 15) {
+                        audio8.play();
+                        // Reduce speed when hitting obstacle
+                        this.playerSpeed = Math.max(MIN_SPEED, this.playerSpeed - 2);
+                        
+                        // Move obstacle to new random position
+                        const sw = this.bounds.getSouthWest();
+                        const sp = this.bounds.toSpan();
+                        const newPos = new gm.LatLng(
+                            sw.lat() + sp.lat() * Math.random(),
+                            sw.lng() + sp.lng() * Math.random()
+                        );
+                        obstacle.setPosition(newPos);
+                        break;
+                    }
+                }
+            },
+        },
+
+        created() {
+            this.$root.title = 'Serenity Haven ';
+        },
+
+        mounted() {
+            // ================================================================
+            // Google Maps
+            // ================================================================
+
+            function computeBounds(center, distance) {
+                const sw = gm.geometry.spherical.computeOffset(center, distance, 225);
+                const ne = gm.geometry.spherical.computeOffset(center, distance, 45);
+                return new gm.LatLngBounds(sw, ne);
+            }
+
+            map = new gm.Map($('#map')[0], {
+                center,
+                zoom: 18,
+                disableDefaultUI: true,
+                clickableIcons: false,
+                fullscreenControl: true,
+                // TODO(1): Disable keyboard shortcuts 
+                keyboardShortcuts: false,
+                // TODO(10A): Disable gesture handling (zoom, pan, etc)
+                gestureHandling: 'none',
+                // TODO(10B): Set restriction bounds
+                restriction: {
+                    latLngBounds: computeBounds(center, DISTANCE + 40),
+                    strictBounds: true,
+                },
+                maxZoom: 18,
+                minZoom: 18,
+            });
+
+            const panel = $('#panel')[0];
+            panel.index = 0;
+            map.controls[gm.ControlPosition.TOP_LEFT].push(panel);
+
+            const player = new gm.Marker({
+                position: center,
+                map,
+                icon: 'image/player.gif',
+                animation: gm.Animation.DROP,
+            });
+            
+            this.player = player; // Vue data reference
+
+            // TODO(2A): Calculate bounds and draw rectangle
+            const bounds = computeBounds(center, DISTANCE);
+
+            this.bounds = bounds; // Vue data reference
+
+            const rect = new gm.Rectangle({
+                map,
+                bounds,
+                strokeColor: 'red',
+                strokeWeight: 10,
+                fillOpacity: 0,
+                // TODO(2B): Make the rectangle non-clickable (different cursor)
+                clickable: false,
+            });
+            
+            // Create initial monster
+            const initialMonster = this.createMonster();
+            this.monsters.push(initialMonster);
+
+            gm.event.addListenerOnce(map, 'bounds_changed', e => {
+                const colors = ['red', 'green', 'blue', 'purple', 'orange'];
+
+                // TODO(3): Drop markers (hearts) on map within the bounds (random position)
+                const sw = bounds.getSouthWest();
+                const sp = bounds.toSpan();
+
+                for (const c of colors) {
+                    const p = new gm.LatLng(
+                        sw.lat() + sp.lat() * Math.random(),
+                        sw.lng() + sp.lng() * Math.random(),
+                    );
+                    addMarker(p, c);
+                }
+                
+                // Add boosters to the map
+                for (let i = 0; i < BOOSTER_COUNT; i++) {
+                    const boosterPos = new gm.LatLng(
+                        sw.lat() + sp.lat() * Math.random(),
+                        sw.lng() + sp.lng() * Math.random(),
+                    );
+                    addBooster(boosterPos);
+                }
+                
+                // Add deboosters to the map
+                for (let i = 0; i < DEBOOSTER_COUNT; i++) {
+                    const deboosterPos = new gm.LatLng(
+                        sw.lat() + sp.lat() * Math.random(),
+                        sw.lng() + sp.lng() * Math.random(),
+                    );
+                    addDebooster(deboosterPos);
+                }
+
+                // Add portal pairs
+                for (let i = 0; i < PORTAL_COUNT; i++) {
+                    this.addPortalPair(map, bounds);
+                }
+
+                // Add obstacles
+                for (let i = 0; i < OBSTACLE_COUNT; i++) {
+                    this.addObstacle(map, bounds);
+                }
+
+                // Setup listeners for portals and obstacles after they are created
+                this.setupPortalListeners();
+                this.setupObstacleListeners();
+
+                // Call move() to calculate initial distances
+                this.move();
+            });
+
+            const info = new gm.InfoWindow({
+                headerDisabled: true,
+            });
+
+            let timeout = null; // Timeout id
+
+            // Now that info is defined, we can add click listeners to portals and obstacles
+            this.setupPortalListeners = () => {
+                for (const portal of this.portals) {
+                    portal.addListener('click', e => {
+                        info.setContent(`
+                            <div id="info">
+                                This is a <span class="portal-info">Portal</span>.<br>
+                                Step on it to teleport to its pair!
+                            </div>
+                        `);
+                        info.open(map, portal);
+                        clearTimeout(timeout);
+                        timeout = setTimeout(_ => info.close(), 3000);
+                    });
+                }
+            };
+
+            this.setupObstacleListeners = () => {
+                for (const obstacle of this.obstacles) {
+                    obstacle.addListener('click', e => {
+                        info.setContent(`
+                            <div id="info">
+                                This is an <span class="obstacle-info">Obstacle</span>.<br>
+                                Don't touch it or you'll lose speed!
+                            </div>
+                        `);
+                        info.open(map, obstacle);
+                        clearTimeout(timeout);
+                        timeout = setTimeout(_ => info.close(), 3000);
+                    });
+                }
+            };
+
+            const addMarker = (position, color) => {
+                const m = new gm.Marker({
+                    map,
+                    position,
+                    icon: `image/h/${color}.png`,
+                    distance: 0,  // Custom property
+                    found: false, // Custom property
+                    color         // Custom property
+                });
+
+                m.addListener('click', e => {
+                    // TODO(5): Open info window for 3 seconds
+                    //          This is the <b>XXX</b> heart.<br>
+                    //          It is <b>XXX</b> meters away.
+                    info.setContent(`
+                        <div id="info">
+                            This is the <b>${m.color}</b> heart.<br>
+                            It is <b>${m.distance.toFixed()}</b> meters away.
+                        </div>
+                    `);
+                    info.open(map, m);
+
+                    clearTimeout(timeout);
+                    timeout = setTimeout(_ => info.close(), 3000);
+                });
+
+                this.markers.push(m);
+            };
+            
+            const addBooster = (position) => {
+                const booster = new gm.Marker({
+                    map,
+                    position,
+                    icon: 'image/speedUp.png',
+                    collected: false,
+                    title: 'Speed Booster'
+                });
+
+                booster.addListener('click', e => {
+                    info.setContent(`
+                        <div id="info">
+                            This is a <b>Speed Booster</b>.<br>
+                            Collect it to increase your speed by <b>${BOOST_SPEED}</b> m/step.
+                        </div>
+                    `);
+                    info.open(map, booster);
+
+                    clearTimeout(timeout);
+                    timeout = setTimeout(_ => info.close(), 3000);
+                });
+
+                this.boosters.push(booster);
+            };
+            
+            const addDebooster = (position) => {
+                const debooster = new gm.Marker({
+                    map,
+                    position,
+                    icon: 'image/speedUp.png', // Using same icon for deboosters
+                    collected: false,
+                    title: 'Speed Reducer'
+                });
+
+                debooster.addListener('click', e => {
+                    info.setContent(`
+                        <div id="info">
+                            This is a <b>Speed Reducer</b>.<br>
+                            Collecting it will decrease your speed by <b>${SLOW_SPEED}</b> m/step
+                            and add a new elite monster zombie 🧟!
+                        </div>
+                    `);
+                    info.open(map, debooster);
+
+                    clearTimeout(timeout);
+                    timeout = setTimeout(_ => info.close(), 3000);
+                });
+
+                this.deboosters.push(debooster);
+            };
+
+            // ================================================================
+
+            // TODO(6A): Handle keydown event, call move(heading) accordingly
+            //           e.key --> ArrowUp    = north (  0)
+            //                     ArrowRight = east  ( 90)
+            //                     ArrowDown  = south (180)
+            //                     ArrowLeft  = west  (270)
+            $(document).keydown(e => {
+                if (!this.gameStarted || this.win || this.gameOver) return;
+
+                switch (e.key) {
+                    case 'ArrowUp'   : this.move(  0); break;
+                    case 'ArrowRight': this.move( 90); break;
+                    case 'ArrowDown' : this.move(180); break;
+                    case 'ArrowLeft' : this.move(270); break;
+                    // Add WASD controls
+                    case 'w': case 'W': this.move(  0); break;
+                    case 'd': case 'D': this.move( 90); break;
+                    case 's': case 'S': this.move(180); break;
+                    case 'a': case 'A': this.move(270); break;
+                }
+            });
+
+            // Set initial volume for all audio
+            this.updateVolume();
+        },
+
+        unmounted() {
+            map = null;
+            // TODO(6B): Remove DOM event handlers
+            $(document).off('keydown');
+            // Clear any remaining timeouts
+            for (const timeoutId of this.monsterTimeouts) {
+                clearTimeout(timeoutId);
+            }
+            // Stop all background music
+            bgMusic1.pause();
+            bgMusic2.pause();
+            bgMusic3.pause();
+            
+            // Make sure to clear timers
+            this.stopGameTimer();
+            this.stopDayNightCycle();
+        },
+    });
+</script>

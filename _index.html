@@ -1,0 +1,150 @@
+<template>
+    <main id="index-content">
+        <div class="introduction-container">
+            <h1>Welcome to Serenity Haven</h1>
+            <div class="intro-section">
+                <h2>Website Purpose</h2>
+                <p>Serenity Haven is a leisure game website, aiming to provide users with a simple and exciting game experience. Here, you can temporarily forget about the pressure of life, enjoy the simple and exciting game fun.</p>
+            </div>
+            
+            <div class="intro-section">
+                <h2>Game Introduction</h2>
+                <p>Our main game is a treasure hunt adventure game based on Google Maps. In this game, you need to find hidden hearts on the map while avoiding the monsters chasing you.</p>
+                
+                <div class="game-rules">
+                    <h3>Game Rules</h3>
+                    <ul>
+                        <li><strong>Goal</strong>：Collect all 5 hearts to win</li>
+                        <li><strong>Control</strong>：Use the arrow keys or WASD keys to move the character</li>
+                        <li><strong>Game Elements</strong>：
+                            <ul>
+                                <li>❤️ <strong>Heart</strong>：The main collectible in the game, finding all 5 hearts will win the game</li>
+                                <li>🚀 <strong>Booster</strong>：Increase your movement speed</li>
+                                <li>⚡ <strong>Debooster</strong>：Reduce your movement speed, and generate an elite monster Zombie</li>
+                                <li>🌀 <strong>Teleport</strong>：Standing on the teleport will instantly move to another teleport</li>
+                                <li>🚧 <strong>Obstacle</strong>：Touching will slow down your speed</li>
+                            </ul>
+                        </li>
+                        <li><strong>Monsters</strong>：
+                            <ul>
+                                <li>👹 <strong>Normal Monster</strong>：Chase you at 4 m/step</li>
+                                <li>🧟 <strong>Elite Monster Zombie</strong>：Chase you at 7 m/step, more dangerous</li>
+                            </ul>
+                        </li>
+                        <li><strong>Note</strong>：If you are caught by the monster, the game will end, please be careful!</li>
+                        <li><strong>Note</strong>：Every 30 seconds, the map will automatically spawn a monster (35% chance of spawning an elite monster Zombie). Manage your time well 🤡</li>
+                        <li><strong>Note</strong>：The system automatically switches between day and night every 20 seconds. You can manually switch between day and night by clicking the day/night indicator in the upper-center corner of the screen.</li>
+                    </ul>
+                </div>
+                
+                <div class="game-tips">
+                    <h3>Game Tips</h3>
+                    <ul>
+                        <li>Use the teleports to quickly escape the monster's chase</li>
+                        <li>Collect the boosters to increase your movement speed</li>
+                        <li>Avoid the deboosters, unless you are confident to handle the elite monster</li>
+                        <li>Observe the monster's movement pattern, predict its movement direction</li>
+                        <li>Use the music controller to select your favorite background music, enhance the game experience</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="start-game">
+                <p>Are you ready to start the adventure?</p>
+                <a href="#/demo13" class="start-button">Start Game</a>
+            </div>
+        </div>
+    </main>
+</template>
+
+<style>
+    #index-content {
+        font-family: 'Roboto', sans-serif;
+        color: #333;
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 20px;
+    }
+    
+    .introduction-container {
+        background-color: #fff;
+        border-radius: 10px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        padding: 30px;
+    }
+    
+    h1 {
+        color: #4285f4;
+        text-align: center;
+        margin-bottom: 30px;
+        font-size: 2.5em;
+    }
+    
+    h2 {
+        color: #0f9d58;
+        border-bottom: 2px solid #e8eaed;
+        padding-bottom: 10px;
+        margin-top: 30px;
+    }
+    
+    h3 {
+        color: #db4437;
+        margin-top: 20px;
+    }
+    
+    .intro-section {
+        margin-bottom: 30px;
+    }
+    
+    p {
+        line-height: 1.6;
+        font-size: 16px;
+    }
+    
+    .game-rules ul, .game-tips ul {
+        padding-left: 20px;
+    }
+    
+    .game-rules li, .game-tips li {
+        margin-bottom: 10px;
+        line-height: 1.5;
+    }
+    
+    .game-rules ul ul, .game-tips ul ul {
+        margin-top: 5px;
+    }
+    
+    .start-game {
+        text-align: center;
+        margin-top: 40px;
+    }
+    
+    .start-button {
+        display: inline-block;
+        background-color: #4285f4;
+        color: white;
+        padding: 12px 30px;
+        border-radius: 30px;
+        text-decoration: none;
+        font-size: 18px;
+        font-weight: bold;
+        transition: background-color 0.3s, transform 0.2s;
+    }
+    
+    .start-button:hover {
+        background-color: #3367d6;
+        transform: scale(1.05);
+    }
+</style>
+
+<script>
+    app.component({
+        data: () => ({
+
+        }),
+
+        created() {
+            this.$root.title = 'Serenity Haven';
+        },
+    });
+</script>
