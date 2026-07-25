@@ -30,9 +30,9 @@ Users must **log in** or **register** before accessing the app. Route guards red
 
 ### 4. Game Items — Booster and Debooster
 
-**SpeedUp Booster** — **6** boosters are placed on the map. Each pickup increases movement speed by **4 m/step**.
+**Buff Item(Speed-Up)** — **6** Buff Items are placed on the map. Each pickup increases movement speed by **4 m/step**.
 
-**SlowDown Debooster** — **5** deboosters are placed on the map. Each pickup decreases movement speed by **3 m/step** (minimum speed: **1 m/step**) and spawns **one additional elite monster**.
+**Debuff Item(Speed-Down)** — **5** Debuff items are placed on the map. Each pickup decreases movement speed by **3 m/step** (minimum speed: **1 m/step**) and spawns **one additional elite monster**.
 
 Default player speed is **5 m/step**.
 
