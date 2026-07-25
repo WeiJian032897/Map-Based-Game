@@ -2,6 +2,8 @@
 
 An innovative treasure hunt game built with **Vue.js**, **Firebase**, and the **Google Maps API**. Players explore a real-world map, collect hidden hearts, and avoid monsters that track their position in real time. A dynamic **day/night cycle** changes the atmosphere and difficulty, making each run more challenging at night.
 
+📄 [Read Project Report (SerenityHavenReport.pdf)](./SerenityHavenReport.pdf)
+
 ## Tech Stack
 
 - Vue 3 & Vue Router 4 (hash routing, CDN)
