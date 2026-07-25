@@ -36,6 +36,8 @@ Users must **log in** or **register** before accessing the app. Route guards red
 
 Default player speed is **5 m/step**.
 
+Both buff and debuff items are placed in treasure chests.Players only discover their effects upon picking them up. This adds an element of randomness, creating a sense of excitement each time a chest is opened, as both buffs and debuffs offer unique forms of enjoyment and gameplay experiences.
+
 ### 5. Background Music
 
 A floating music control panel sits in the **upper-right corner** of the game screen. Background music starts automatically when the game begins and stops when the game ends. Players can control playback from the panel during play.
