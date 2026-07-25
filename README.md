@@ -52,7 +52,7 @@ Global leaderboards show the **top 10** players by **best score** and by **highe
 
 ### 8. Map Elements — Teleport Portal and Obstacle
 
-** Teleport Portal** — **2** teleport portal pairs on the map. Stepping on a teleport portal instantly teleports the player to its paired portal (with a short cooldown to prevent loops).
+**Teleport Portal** — **2** teleport portal pairs on the map. Stepping on a teleport portal instantly teleports the player to its paired portal (with a short cooldown to prevent loops).
 
 **Obstacle** — **3** obstacles on the map. Touching an obstacle reduces speed by **2 m/step** (respecting the minimum speed) and relocates the obstacle to a new random position.
 
