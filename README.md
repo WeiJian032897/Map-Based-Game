@@ -50,9 +50,9 @@ A player profile card displays basic account info (**email**, **user ID**) and e
 
 Global leaderboards show the **top 10** players by **best score** and by **highest win rate**. If the current user is outside the top 10, their rank is still shown below the list.
 
-### 8. Map Elements — Portal and Obstacle
+### 8. Map Elements — Teleport Portal and Obstacle
 
-**Portal** — **2** portal pairs on the map. Stepping on a portal instantly teleports the player to its paired portal (with a short cooldown to prevent loops).
+** Teleport Portal** — **2** teleport portal pairs on the map. Stepping on a teleport portal instantly teleports the player to its paired portal (with a short cooldown to prevent loops).
 
 **Obstacle** — **3** obstacles on the map. Touching an obstacle reduces speed by **2 m/step** (respecting the minimum speed) and relocates the obstacle to a new random position.
 
